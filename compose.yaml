@@ -1,0 +1,51 @@
+ services:
+  teslamate:
+    image: teslamate/teslamate:latest
+    restart: always
+    environment:
+      - ENCRYPTION_KEY=NovvLpg3V #remplacer pour chiffrer les jetons de l'API Tesla
+      - DATABASE_USER=teslamate
+      - DATABASE_PASS=O8fMsQvva5K0 #remplacer avec votre propre mot de passe
+      - DATABASE_NAME=teslamate
+      - DATABASE_HOST=database
+      - MQTT_HOST=mosquitto
+      - TM_TZ=Europe/Paris
+    ports:
+      - 4000:4000
+    volumes:
+      - ./import:/opt/app/import
+    cap_drop:
+      - all
+
+  database:
+    image: postgres:16
+    restart: always
+    environment:
+      - POSTGRES_USER=teslamate
+      - POSTGRES_PASSWORD=O8fMsQvva5K0 #remplacer avec votre propre mot de passe
+      - POSTGRES_DB=teslamate
+    volumes:
+      - ./teslamate-db:/var/lib/postgresql/data
+
+  grafana:
+    image: teslamate/grafana:latest
+    restart: always
+    environment:
+      - DATABASE_USER=teslamate
+      - DATABASE_PASS=O8fMsQvva5K0 #remplacer avec votre propre mot de passe
+      - DATABASE_NAME=teslamate
+      - DATABASE_HOST=database
+    ports:
+      - 3000:3000
+    volumes:
+      - ./teslamate-grafana-data:/var/lib/grafana
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: always
+    command: mosquitto -c /mosquitto-no-auth.conf
+    # ports:
+    #   - 1883:1883
+    volumes:
+      - ./mosquitto-conf:/mosquitto/config
+      - ./mosquitto-data:/mosquitto/data
